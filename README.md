@@ -16,25 +16,27 @@ By sharing this work, I hope to provide educators, researchers, and developers w
 
 ## The student question experience
 
-This repository is the runnable main project for the ongoing development of ALS. The current version focuses on helping students enter a specific learning situation from the homepage and then talk in real time with Socratic, a teacher guided by Socratic inquiry. The homepage uses one of John’s mathematics problems as a prepared example, presenting the problem, his draft solution, and a task-review checklist. Selecting **Ask a teacher** lets students discuss the problem, John’s existing attempt, and his difficulties with Socratic.
+This repository is the runnable main project for the ongoing development of ALS. The student workspace starts with Mrs. Peabody, who helps students read a mathematics problem closely before deciding whether they need further help. Students can enter their own problem or load one of five examples, then edit the problem, draft work, and answer as they think.
 
-The Mrs. Peabody conversation, task-review score, checklist, and answer area on the homepage establish the learning situation before entering Socratic. This release focuses on the Socratic conversation experience, so those homepage elements are presented as a static page. Live interaction takes place in the Socratic Skill after selecting **Ask a teacher**.
+Mrs. Peabody uses the current assignment to generate a checklist and ask focused questions about the problem, its conditions, and what the answer must show. The student checks each item, and **Task review progress** reflects those checkmarks.
 
-- **Enter the assignment situation:** read the prepared problem, draft solution, and task-review checklist to understand the difficulty John encountered.
+- **Enter the assignment situation:** enter your own problem or load an example.
+- **Review the problem:** discuss the current checklist with Mrs. Peabody, revise your work, and mark the items you have checked.
+- **Choose how to continue:** **Submit Assignment** ends the review and opens the next unseen example. After all five examples have been displayed, the workspace returns to blank fields for your own problem. **Ask a teacher** opens the existing Socratic experience using John’s prepared learning brief.
 - **Discuss the reasoning:** respond to Socratic’s focused questions in your own words.
 - **Continue thinking:** follow Socratic’s questions to organize your ideas further.
 - **Move toward independent practice:** **Ready to practice independently** expresses the intended next stage of the learning flow. After working through the current question, students can leave AI support to try solving the problem independently or review their thinking further.
-- **Keep a record of thinking:** conversations are saved locally so students can return to their reasoning process.
+- **Keep a record of thinking:** Socratic conversations are saved locally so students can return to their reasoning process.
 
 ### Learning flow
 
-The diagram presents the overall learning flow, from expressing a difficulty and discussing the reasoning to independent answers and saved learning records. The current student interface focuses on the Socratic conversation.
+The diagram presents the broader learning flow, from expressing a difficulty and discussing the reasoning to independent answers and saved learning records. The current student interface supports task review with Mrs. Peabody and dialogue with Socratic.
 
 ![Student learning flow](docs/assets/student-learning-flow.en-US.png)
 
 ### Student workspace (selected screenshots)
 
-Assignment situation
+Assignment situation (earlier interface)
 
 ![ALS student workspace: mathematics problem, draft solution, Mrs. Peabody, and task-review checklist](docs/assets/Screenshot-StudentHome-v0.1-2026-10-01.png)
 
@@ -52,13 +54,15 @@ Conversation with Socratic
 - Download or clone this repository.
 - Your own API key and model ID from a provider supporting the **Responses API**. Model usage is billed by the selected provider.
 
-This repository includes the Socratic Inquiry Skill 2.0 files required to run the student interface. At startup, the application checks local settings, the Skill version, and required files.
+This repository includes the Mrs. Peabody Skill and Socratic Inquiry Skill 2.0. At startup, the application checks local settings, the Socratic Skill version, and its required files.
 
 ```text
 ALS/
 ├── app/
 ├── config/
 ├── skills/
+│   ├── peabody/
+│   │   └── SKILL.md
 │   └── socratic-inquiry/
 │       ├── SKILL.md
 │       └── references/
@@ -106,17 +110,17 @@ Keep your API key in your personal local environment. Each person running ALS co
 .\.venv\Scripts\python.exe -m app.main
 ```
 
-After the configuration check passes and the service starts, open a **private browsing window (Incognito/InPrivate)** and visit **http://127.0.0.1:8767/**. Keep the PowerShell window open while using ALS. Select **Ask a teacher**, wait for Socratic’s opening message, then enter your reply and select **Send**.
+After the configuration check passes and the service starts, open a **private browsing window (Incognito/InPrivate)** and visit **http://127.0.0.1:8767/**. Keep the PowerShell window open while using ALS. Load an example to begin, or enter a problem and select **Review problem**. Reply to Mrs. Peabody and use the checklist to review your work.
 
 **For this version, please use a private browsing window.** ALS does not yet have user accounts, and your browser remembers the last conversation. A regular window may reopen that conversation, so your new replies could continue an earlier session. Private browsing keeps this experience separate from your regular browser’s saved session. To start a fresh experience, close all existing private windows before opening a new one; another private tab or window may share the same session.
 
 The configuration check verifies local settings and required files. The first conversation request connects to your selected model provider. If a request fails, follow the on-screen guidance to check your API key, model permissions, account balance, and network connection. When **Retry** is available, you can try again.
 
-Session records are saved in `var/data/sessions/`. Keep this directory as personal local data. To change the port or data location, copy `config/settings.example.toml` to `config/settings.local.toml` and update the relevant settings.
+Socratic session records are saved in `var/data/sessions/`. Peabody submissions are unavailable for later viewing in this trial. Keep the session directory as personal local data. To change the port or data location, copy `config/settings.example.toml` to `config/settings.local.toml` and update the relevant settings.
 
 ## Development and versions
 
-This release includes **Student Interface 1.0** and **Socratic Inquiry Skill 2.0**. The corresponding Design Docs or Release Logs are available for [Student Interface 1.0](https://osf.io/eqv9f/files/swhva) and [Socratic Inquiry Skill 2.0](https://osf.io/eqv9f/files/27pz8).
+The design documents and release logs describe the student interface, the task-review experience, and the Socratic teaching method. See [Student Interface 1.0](https://osf.io/eqv9f/files/swhva), the [Mrs. Peabody Design Doc](https://osf.io/eqv9f/files/2qhxa), and [Socratic Inquiry Skill 2.0](https://osf.io/eqv9f/files/27pz8).
 
 To explore the complete ALS design concept and examples of the envisioned product, visit the [ALS Demo repository](https://github.com/carolhsu113/Adaptive_Learning_System_Demo).
 

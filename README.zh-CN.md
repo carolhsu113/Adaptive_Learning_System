@@ -16,11 +16,15 @@ ALS 是 **AINE「AI 原生教育结构体系的探索与实践研究」** 的一
 
 ## 学生提问体验
 
-这个仓库是 ALS 持续迭代的可运行主工程。当前版本的重点，是让学生先从首页进入一个具体的学习情境，再与基于苏格拉底式探究的 Socratic 老师实时对话。首页以 John 的一道数学题为预设案例，呈现题目、他的解题草稿和审题清单。点击 **Ask a teacher（向老师求助）** 后，学生即可围绕这道题、John 的已有尝试和困惑，与 Socratic 交流。
+这个仓库是 ALS 持续迭代的可运行主工程。学生先在工作台与 Mrs. Peabody 一起审题，再决定是否需要进一步辅导。学生可以自行填写数学题，也可以载入五道范例中的一道，并在思考过程中编辑题目、解题草稿和答案。
 
-首页中的 Mrs. Peabody 对话、审题评分、清单和作答区域用于呈现进入 Socratic 前的学习情境。当前发布重点是 Socratic 对话体验，因此这些首页元素以静态页面展示；真实互动发生在点击 **Ask a teacher** 后进入的 Socratic Skill 中。
+Mrs. Peabody 根据当前作业生成审题清单，围绕题意、条件和作答要求提出具体问题。学生自行勾选检查项，**Task review progress（审题检查进度）** 随勾选更新。
 
-- **进入作业情境**：阅读首页预设的题目、草稿和审题清单，了解 John 遇到的问题。
+- **进入作业情境**：填写自己的题目，或载入一道范例。
+
+- **核对题意**：与 Mrs. Peabody 讨论当前检查项，修改作答，并标记已经检查的项目。
+
+- **选择接下来的操作**：点击 **Submit Assignment（提交作业）** 结束审题并打开下一道尚未展示的范例。五道都已展示后，工作台返回空白自填区。点击 **Ask a teacher（向老师求助）** 后，Socratic 沿用 John 的预设学习简报开始辅导。
 
 - **讨论推理**：用自己的话回应 Socratic 提出的聚焦问题。
 
@@ -28,17 +32,17 @@ ALS 是 **AINE「AI 原生教育结构体系的探索与实践研究」** 的一
 
 - **进入独立作答**：页面中的 **Ready to practice independently（进入独立作答）** 用来表达后续学习流程的设计意图：当学生整理完当前问题后，可以离开 AI 支持，尝试独立完成解题，或进一步回顾自己的思考过程。
 
-- **保留思考记录**：对话保存在本机，方便学生回到自己的推理过程。
+- **保留思考记录**：Socratic 对话保存在本机，方便学生回到自己的推理过程。
 
 ### 学习流程图
 
-流程图呈现从提出困惑、讨论推理，到独立作答和保存学习记录的整体学习流程。当前学生端界面聚焦于 Socratic 对话。
+流程图呈现从提出困惑、讨论推理，到独立作答和保存学习记录的整体学习流程。当前学生端支持与 Mrs. Peabody 审题和与 Socratic 对话。
 
 ![学生学习流程](docs/assets/student-learning-flow.zh-CN.png)
 
 ### 学生工作台（部分截图）
 
-作业情境
+作业情境（早期界面）
 
 ![ALS 学生工作台：数学题目、解题草稿、Mrs. Peabody 与审题清单](docs/assets/Screenshot-StudentHome-v0.1-2026-10-01.png)
 
@@ -56,13 +60,15 @@ ALS 是 **AINE「AI 原生教育结构体系的探索与实践研究」** 的一
 - 下载或克隆本仓库。
 - 由支持 **Responses API** 的模型服务商提供的个人 API Key 和模型 ID。模型调用费用由所选服务商收取。
 
-当前仓库已包含运行学生端所需的 Socratic Inquiry Skill 2.0 文件。应用启动时会检查本地设置、Skill 版本和必要文件。
+当前仓库包含 Mrs. Peabody Skill 和 Socratic Inquiry Skill 2.0。应用启动时会检查本地设置、Socratic Skill 版本和所需文件。
 
 ```text
 ALS/
 ├── app/
 ├── config/
 ├── skills/
+│   ├── peabody/
+│   │   └── SKILL.md
 │   └── socratic-inquiry/
 │       ├── SKILL.md
 │       └── references/
@@ -110,17 +116,17 @@ $env:ALS_BASE_URL = 'https://api.deepseek.com'
 .\.venv\Scripts\python.exe -m app.main
 ```
 
-配置检查通过且服务启动后，打开浏览器的**无痕／隐私窗口（Incognito／InPrivate）**，访问 **[http://127.0.0.1:8767/](http://127.0.0.1:8767/)**。使用过程中保持 PowerShell 窗口开启。点击 **Ask a teacher**，等待 Socratic 的开场消息，然后输入回复并点击 **Send（发送）**。
+配置检查通过且服务启动后，打开浏览器的**无痕／隐私窗口（Incognito／InPrivate）**，访问 **[http://127.0.0.1:8767/](http://127.0.0.1:8767/)**。使用过程中保持 PowerShell 窗口开启。载入范例即可开始，也可以自填题目后点击 **Review problem（审题）**。回复 Mrs. Peabody，并对照清单检查自己的作答。
 
 **当前版本请使用无痕／隐私窗口。** ALS 尚未提供用户账号，浏览器会记住上一次对话。使用普通窗口时，可能重新打开旧对话，让这次输入接着之前的会话继续。无痕窗口可以将本次体验与普通窗口保存的会话分开。每次需要重新体验时，请先关闭所有已有的无痕窗口，再打开新的无痕窗口；仅新增无痕标签页或窗口，仍可能沿用同一会话。
 
 配置检查核对本地设置和必需文件；第一次对话请求会连接所选模型服务。请求失败时，请根据页面提示检查密钥、模型权限、账户余额和网络连接，页面提供 **Retry**（重试）时可再次尝试。
 
-会话记录保存在 `var/data/sessions/`，请将该目录作为个人本地数据保存。需要调整端口或数据位置时，将 `config/settings.example.toml` 复制为 `config/settings.local.toml`，再修改相应设置。
+Socratic 会话记录保存在 `var/data/sessions/`。本试用版的 Peabody 作业提交记录无法日后查看。请将会话目录作为个人本地数据保存。需要调整端口或数据位置时，将 `config/settings.example.toml` 复制为 `config/settings.local.toml`，再修改相应设置。
 
 ## 开发与版本
 
-本批次发布内容包括 **学生端 1.0** 与 **Socratic Inquiry Skill 2.0**。对应的 Design Doc 或 Release Log 为：[学生端 1.0](https://osf.io/eqv9f/files/swhva) 和 [Socratic Inquiry Skill 2.0](https://osf.io/eqv9f/files/27pz8)。
+设计文档与发布记录分别介绍学生端、审题体验和苏格拉底式教学方法。详见 [学生端 1.0](https://osf.io/eqv9f/files/swhva)、[Mrs. Peabody Design Doc](https://osf.io/eqv9f/files/2qhxa) 和 [Socratic Inquiry Skill 2.0](https://osf.io/eqv9f/files/27pz8)。
 
 想了解 ALS 的完整设计构想与概念成品样例，可以浏览 [ALS Demo 仓库](https://github.com/carolhsu113/Adaptive_Learning_System_Demo)。
 
