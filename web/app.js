@@ -1,6 +1,6 @@
 "use strict";
 
-// The homepage is a fixed preview. Only the Socratic handoff calls the API.
+// Existing Socratic tutoring flow. Peabody task review runs separately.
 const $ = (id) => document.getElementById(id);
 const sessionKey = "als.active_session_id";
 const startKey = "als.v21.start_request_id";

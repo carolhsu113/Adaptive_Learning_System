@@ -66,6 +66,28 @@ class OpenAIResponsesRuntime:
         with self._metadata_lock:
             return self._metadata.pop(request_id, None)
 
+    def review(self, instructions: str, context: str, schema: dict[str, Any]) -> str:
+        provider_options: dict[str, Any] = {}
+        if str(getattr(self._client, "base_url", "")).rstrip("/") == "https://api.deepseek.com":
+            provider_options["reasoning"] = {"effort": "low"}
+        try:
+            response = self._client.responses.create(
+                model=self._model,
+                input=[
+                    {"role": "developer", "content": instructions},
+                    {"role": "user", "content": context},
+                ],
+                store=False,
+                timeout=self._timeout_seconds,
+                text={"format": {"type": "json_schema", "name": "peabody_review", "strict": True, "schema": schema}},
+                **provider_options,
+            )
+        except (APIConnectionError, APIStatusError) as error:
+            raise RuntimeCallError("review_unavailable") from error
+        if response.status != "completed" or not response.output_text:
+            raise RuntimeCallError("review_unavailable")
+        return response.output_text
+
     def diagnose_connection(self, protocol: str) -> dict[str, Any]:
         """Fixed operator probes: no student context, key, or generated text returned."""
         if protocol not in {"responses", "structured_responses", "chat_completions", "models"}:

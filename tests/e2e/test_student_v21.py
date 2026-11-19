@@ -1,4 +1,4 @@
-"""The 2.1 entry screen is static until it hands off to a real SK-01 session."""
+"""Regression coverage for the existing SK-01 tutoring path."""
 
 from __future__ import annotations
 
@@ -80,11 +80,9 @@ def test_homepage_hands_fixed_problem_to_real_tutoring_without_submission(studen
 
     page.goto(origin)
     assert page.get_by_role("heading", name="Draft work").is_visible()
-    assert page.get_by_label("My answer").is_disabled()
+    assert page.get_by_label("My answer").is_editable()
     assert page.get_by_role("button", name="Submit assignment").is_disabled()
     assert page.get_by_label("Message to Mrs. Peabody").is_disabled()
-    assert page.get_by_role("button", name="Record voice").is_disabled()
-    assert page.get_by_role("button", name="Add attachment").is_disabled()
     assert page.get_by_role("button", name="Ask a teacher").is_enabled()
     assert not any("/api/" in url for _, url in calls)
 
@@ -100,7 +98,7 @@ def test_homepage_hands_fixed_problem_to_real_tutoring_without_submission(studen
     assert page.get_by_role("button", name="Ready to practice independently").is_disabled()
     assert page.locator("#tutor").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 3
     assert page.get_by_text("When you wrote your first step, which terms inside the brackets", exact=False).count() == 0
-    assert page.locator("script").count() == 1
+    assert page.locator("script:not([src])").count() == 0
     assert any(method == "POST" and url.endswith("/api/sessions") for method, url in calls)
     assert any(method == "PUT" and url.endswith("/draft") for method, url in calls)
     assert any(method == "POST" and url.endswith("/turns") for method, url in calls)
@@ -135,7 +133,7 @@ def test_homepage_assets_load_and_does_not_offer_legacy_start(student_page) -> N
     page.goto(origin)
     assert page.get_by_role("img", name="Mrs. Peabody").is_visible()
     assert page.get_by_role("heading", name="Task checklist").is_visible()
-    assert page.get_by_role("heading", name="Task review score").is_visible()
+    assert page.get_by_role("heading", name="Task review progress").is_visible()
     assert page.get_by_role("button", name="开始对话").count() == 0
     assert not missing
 

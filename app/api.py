@@ -14,6 +14,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.contracts import ConversationEvent, Invocation, SkillIdentity, TaskInput
 from app.agent.learning_brief import load_learning_brief
+from app.agent.peabody import review_assignment
+from app.core.peabody import ReviewTurn
 from app.core.record_schema import canonical_uuid4
 from app.core.file_store import DataDirLease
 from app.core.records import RevisionConflictError, SessionStore, SubmissionError
@@ -143,6 +145,13 @@ def create_app(*, data_dir: Path, skill: SkillIdentity, runtime: object, model: 
             return JSONResponse({"state": "unsupported"}, status_code=501)
         return diagnostic(body.protocol)
 
+    @app.post("/api/peabody/review")
+    def peabody_review(body: ReviewTurn):
+        try:
+            return review_assignment(runtime, body)
+        except (ValueError, OSError, RuntimeError):
+            return JSONResponse({"error": "review_unavailable"}, status_code=502)
+
     @app.get("/api/sessions/{session_id}")
     def get_student_session(session_id: str):
         session_id = canonical_uuid4(session_id)
@@ -246,6 +255,7 @@ def create_app(*, data_dir: Path, skill: SkillIdentity, runtime: object, model: 
 
     for route, filename in (
         ("/", "index.html"), ("/app.js", "app.js"), ("/styles.css", "styles.css"),
+        ("/peabody.js", "peabody.js"), ("/peabody.css", "peabody.css"),
         ("/v1/", "v1/index.html"), ("/v1/app.js", "v1/app.js"),
         ("/v1/styles.css", "v1/styles.css"),
         ("/assets/peabody-avatar.png", "assets/peabody-avatar.png"),
