@@ -29,6 +29,7 @@ class Settings:
     model: str
     api_base_url: str
     timeout_seconds: int
+    use_chat_completions: bool = False
 
 
 def _within_root(root: Path, value: str) -> Path:
@@ -97,6 +98,11 @@ def load_settings(root: Path = ROOT, environment: dict[str, str] | None = None) 
     if runtime.get("store", False) is not False or runtime.get("max_retries", 0) != 0:
         raise ValueError("runtime storage and automatic retries must be disabled")
     api_base_url = environment.get("ALS_BASE_URL", runtime.get("api_base_url", "")).strip()
+    chat_endpoint = "/chat/completions"
+    endpoint = api_base_url.rstrip("/")
+    use_chat_completions = endpoint.endswith(chat_endpoint)
+    if use_chat_completions:
+        api_base_url = endpoint.removesuffix(chat_endpoint)
     port = int(environment.get("ALS_PORT", raw.get("port", 8767)))
     if not 1 <= port <= 65535:
         raise ValueError("invalid port")
@@ -111,6 +117,7 @@ def load_settings(root: Path = ROOT, environment: dict[str, str] | None = None) 
         model=model,
         api_base_url=api_base_url,
         timeout_seconds=timeout,
+        use_chat_completions=use_chat_completions,
     )
 
 
@@ -129,6 +136,7 @@ def build_app():
     runtime = OpenAIResponsesRuntime(
         client=client, model=settings.model, package=package,
         timeout_seconds=settings.timeout_seconds,
+        use_chat_completions=settings.use_chat_completions,
     )
     app = create_app(
         data_dir=settings.data_dir,

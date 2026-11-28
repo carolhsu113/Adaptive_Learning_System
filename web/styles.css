@@ -14,7 +14,7 @@
 .sticky small { color: #426965; font-size: 10px; font-weight: 900; letter-spacing: .11em; }
 .sticky p { margin: 10px 0 0; font-size: 15px; font-weight: 650; line-height: 1.38; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pin { position: absolute; top: 6px; left: 50%; width: 13px; height: 13px; border-radius: 50%; background: #91b4a8; box-shadow: 1px 2px 3px #0003; }
-.session-status { margin-top: auto; padding: 14px; border-radius: 11px; color: #68877f; background: #eef5f0; font-size: 13px; }
+.session-status { flex: none; margin-top: auto; padding: 14px; border: 1px solid #cbdfd6; border-radius: 11px; color: #45675e; background: #e5f0e9; font-size: 13px; }
 .status-light { display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: #59b99a; }
 .socratic-page .tutoring { display: flex; flex-direction: column; min-width: 0; width: auto; max-width: none; min-height: calc(100vh - 70px); margin: 0; padding: 0; gap: 0; background: radial-gradient(ellipse at 18% 12%, #477b8073 0, transparent 32%), radial-gradient(ellipse at 85% 78%, #5b77975b 0, transparent 44%), linear-gradient(160deg, #173e4c 0%, #24515b 50%, #253f59 100%); }
 .socratic-page .tutoring-header { display: flex; flex: none; align-items: center; height: auto; min-height: 122px; gap: 19px; padding: 16px 29px; background: #123945e8; border: 0; border-bottom: 1px solid #719ba359; }

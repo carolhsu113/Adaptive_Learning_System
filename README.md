@@ -16,43 +16,36 @@ By sharing this work, I hope to provide educators, researchers, and developers w
 
 ## The student question experience
 
-This repository is the runnable main project for the ongoing development of ALS. The student workspace starts with Mrs. Peabody, who helps students read a mathematics problem closely before deciding whether they need further help. Students can enter their own problem or load one of five examples, then edit the problem, draft work, and answer as they think.
+This repository contains the runnable ALS application. The student workspace opens with Mrs. Peabody, who helps students read a mathematics problem closely before they decide whether to ask for tutoring.
 
-Mrs. Peabody uses the current assignment to generate a checklist and ask focused questions about the problem, its conditions, and what the answer must show. The student checks each item, and **Task review progress** reflects those checkmarks.
-
-- **Enter the assignment situation:** enter your own problem or load an example.
-- **Review the problem:** discuss the current checklist with Mrs. Peabody, revise your work, and mark the items you have checked.
-- **Choose how to continue:** **Submit Assignment** ends the review and opens the next unseen example. After all five examples have been displayed, the workspace returns to blank fields for your own problem. **Ask a teacher** opens the existing Socratic experience using John’s prepared learning brief.
-- **Discuss the reasoning:** respond to Socratic’s focused questions in your own words.
-- **Continue thinking:** follow Socratic’s questions to organize your ideas further.
-- **Move toward independent practice:** **Ready to practice independently** expresses the intended next stage of the learning flow. After working through the current question, students can leave AI support to try solving the problem independently or review their thinking further.
-- **Keep a record of thinking:** Socratic conversations are saved locally so students can return to their reasoning process.
+- **Start in the assignment workspace.** Enter your own problem or use **Import sample assignments** to select one or more of the five available examples. Work through the selected examples in order.
+- **Review the problem with Mrs. Peabody.** Discuss the problem, its conditions, and what your answer needs to show. Revise your draft or answer and check items yourself. **Task review progress** reflects your checkmarks.
+- **Ask for tutoring when you need it.** **Ask a teacher** opens Socratic with a learning brief built from the current problem, your draft and answer so far, and the available checklist and conversation details from the Peabody review. Socratic uses that context to ask focused questions about your reasoning.
+- **Work independently when ready.** Select **Ready to practice independently** to continue the same problem on your own. **Return to tutoring** brings you back to the Socratic conversation.
+- **Submit from either workspace.** Enter your final answer and any required steps in **My answer**. In both the Peabody workspace and Independent practice, **Submit Assignment** opens a confirmation below the answer. Select **Keep editing** or **Confirm submission**. Confirming opens the next selected example. After the last example or a problem you entered yourself, ALS shows completion and returns to blank fields. Draft Work is for scratch work.
 
 ### Learning flow
 
-The diagram presents the broader learning flow, from expressing a difficulty and discussing the reasoning to independent answers and saved learning records. The current student interface supports task review with Mrs. Peabody and dialogue with Socratic.
+After students enter their own problem or import sample assignments, Peabody prompts them to check what the problem asks and what their answer needs to show. Students can submit the assignment directly from the Peabody page or select **Ask a teacher**. If they ask for help, Peabody passes the brief from the current task review to Socratic. After tutoring, students can continue working on the same problem in **Independent practice** and return to tutoring if needed. In either submission path, students can review **My answer**, then choose **Keep editing** or **Confirm submission**. Once they confirm, ALS opens the next selected example or shows a completion message.
 
-![Student learning flow](docs/assets/student-learning-flow.en-US.png)
+![Peabody and Socratic learning flow](docs/assets/student-learning-flow.en-US.png)
 
 ### Student workspace (selected screenshots)
 
-Assignment situation (earlier interface)
+Assignment workspace
 
-![ALS student workspace: mathematics problem, draft solution, Mrs. Peabody, and task-review checklist](docs/assets/Screenshot-StudentHome-v0.1-2026-10-01.png)
+![Assignment workspace with Mrs. Peabody, draft work, and the task-review checklist](docs/assets/assignment-workspace.png)
 
 Conversation with Socratic
 
-![Conversation with Socratic](docs/assets/Screenshot-SocraticChat-v1.0-2026-10-02.png)
-
-
+![Socratic conversation with the learning brief from Mrs. Peabody](docs/assets/socratic-tutoring.png)
 
 ## Run ALS locally
 
 ### Prerequisites
 
 - Windows, PowerShell, **Python 3.12**, and a browser.
-- Download or clone this repository.
-- Your own API key and model ID from a provider supporting the **Responses API**. Model usage is billed by the selected provider.
+- Your own API key and access to a model that supports the OpenAI-compatible **Responses API** features used by ALS, including structured JSON output. Model usage is billed by your provider.
 
 This repository includes the Mrs. Peabody Skill and Socratic Inquiry Skill 2.0. At startup, the application checks local settings, the Socratic Skill version, and its required files.
 
@@ -73,14 +66,26 @@ ALS/
 
 ### 1. Install dependencies
 
-Download or clone the source code, then open PowerShell in the ALS repository folder:
+On GitHub, select **Code → Download ZIP** and extract the archive, or clone the repository. Open PowerShell in the folder that contains `requirements.lock.txt`:
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
 ```
 
-### 2. Choose your model service
+If the `py` launcher is unavailable, use `python -m venv .venv` after confirming that `python --version` reports 3.12.
+
+### 2. Start ALS with your model service
+
+#### DeepSeek on Windows
+
+After installing dependencies, double-click [`scripts/start_deepseek.cmd`](scripts/start_deepseek.cmd) in the extracted or cloned repository and enter your own **DeepSeek API key** when prompted. The launcher uses `https://api.deepseek.com` and the `deepseek-flash` model by default. To select a different DeepSeek model available to your account, run the following from the repository folder in PowerShell. See the [DeepSeek Responses API model list](https://api-docs.deepseek.com/api/create-response/).
+
+```powershell
+.\scripts\start_deepseek.cmd -Model deepseek-v4-pro
+```
+
+#### OpenAI or another compatible service
 
 Set the following values in the same PowerShell window, replacing the examples with the API key and model ID supplied by your provider:
 
@@ -103,20 +108,22 @@ $env:ALS_BASE_URL = 'https://api.deepseek.com'
 
 Keep your API key in your personal local environment. Each person running ALS configures their own provider credentials.
 
-### 3. Start the application
+Check the configuration and start the application from the same PowerShell window:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/check_config.py
 .\.venv\Scripts\python.exe -m app.main
 ```
 
-After the configuration check passes and the service starts, open a **private browsing window (Incognito/InPrivate)** and visit **http://127.0.0.1:8767/**. Keep the PowerShell window open while using ALS. Load an example to begin, or enter a problem and select **Review problem**. Reply to Mrs. Peabody and use the checklist to review your work.
+### 3. Open the workspace
 
-**For this version, please use a private browsing window.** ALS does not yet have user accounts, and your browser remembers the last conversation. A regular window may reopen that conversation, so your new replies could continue an earlier session. Private browsing keeps this experience separate from your regular browser’s saved session. To start a fresh experience, close all existing private windows before opening a new one; another private tab or window may share the same session.
+Once the service starts, open [http://127.0.0.1:8767/](http://127.0.0.1:8767/) and keep the launcher or PowerShell window open. Import sample assignments or enter a problem to start.
 
-The configuration check verifies local settings and required files. The first conversation request connects to your selected model provider. If a request fails, follow the on-screen guidance to check your API key, model permissions, account balance, and network connection. When **Retry** is available, you can try again.
+Opening or refreshing the main page starts a fresh assignment and tutoring session.
 
-Socratic session records are saved in `var/data/sessions/`. Peabody submissions are unavailable for later viewing in this trial. Keep the session directory as personal local data. To change the port or data location, copy `config/settings.example.toml` to `config/settings.local.toml` and update the relevant settings.
+The configuration check verifies local settings and required files. A successful conversation confirms that ALS can use your API key and selected model. If a request fails, check your API key, model permissions, account balance, and network connection. Use **Retry** when available.
+
+Socratic session records are stored on your computer in `var/data/sessions/`. This version tracks assignment completions in the current workspace session. To change the port or data location, copy `config/settings.example.toml` to `config/settings.local.toml` and update the relevant settings.
 
 ## Development and versions
 

@@ -2,9 +2,11 @@
 
 // Existing Socratic tutoring flow. Peabody task review runs separately.
 const $ = (id) => document.getElementById(id);
-const sessionKey = "als.active_session_id";
-const startKey = "als.v21.start_request_id";
-const turnKey = "als.v21.turn";
+let handoff = null;
+let practicing = false;
+let tutorGeneration = 0;
+let createRequestId = null;
+let pendingTurn = null;
 let view = null;
 let busy = false;
 let submitting = false;
@@ -24,25 +26,40 @@ async function api(method, path, body) {
   } catch (_) { return {ok: false, data: null}; }
 }
 function updateSystemNotice() { $("system-notice").hidden = !$("tutor-status").textContent && !retryAction; }
+function modelConnection(state) {
+  for (const label of document.querySelectorAll("[data-session-status]")) {
+    label.textContent = {idle:"Learning session active", pending:"Connecting to your teacher…", connected:"Learning session active", error:"Teacher connection unavailable"}[state];
+    label.parentElement.dataset.connection = state;
+  }
+}
 function status(message, kind = "info") {
+  if (message === "Connecting to your teacher…") message = "";
   $("tutor-status").textContent = message;
   $("tutor-status").title = message;
   $("system-notice").dataset.kind = kind;
   updateSystemNotice();
 }
 function showTutor() { $("home").hidden = true; $("tutor").hidden = false; window.scrollTo(0, 0); }
-function setRetry(action) { retryAction = action; $("retry-tutor").hidden = !action; updateSystemNotice(); }
+function setRetry(action, label = "Retry") {
+  retryAction = action;
+  $("retry-tutor").textContent = label;
+  $("retry-tutor").hidden = !action;
+  updateSystemNotice();
+}
 function hasTeacherQuestion() { return (view?.conversation || []).some((message) => message.role === "assistant"); }
 function updateSend() {
   const canRetryOpening = view?.error?.retryable && !hasTeacherQuestion();
   const waitingForOpening = !hasTeacherQuestion();
-  const openingRequest = JSON.parse(sessionStorage.getItem(turnKey) || "null");
-  const canReply = view?.state === "tutoring" || (view?.state === "help_input" && openingRequest?.text === null);
+  const openingRequest = pendingTurn;
+  const canReply = ["tutoring", "ready_for_submission"].includes(view?.state) || (view?.state === "help_input" && openingRequest?.text === null);
   $("tutor-send").disabled = !canReply || (busy && !waitingForOpening) || submitting || !!queuedReply ||
     (view.operation_status === "pending" && !waitingForOpening) || !$("tutor-reply").value.trim() ||
     (!!view.error && !canRetryOpening);
 }
 function renderBrief(input) {
+  const history = input?.other_known_information?.split("\nPeabody review dialogue:")[0] || "";
+  $("brief-review").textContent = history;
+  $("brief-review-card").hidden = !history;
   const problem = input?.problem?.trim() || "";
   const attempts = input?.attempts?.trim() || "";
   const answer = input?.original_answer?.trim() || "";
@@ -54,17 +71,21 @@ function renderBrief(input) {
     $("brief-" + name + "-card").hidden = !value;
   }
 }
-function appendMessage(list, message, queued = false) {
+function appendMessage(list, message, queued = false, teacher = "Socratic") {
   const row = document.createElement("article");
   row.className = `tutor-message ${message.role}${queued ? " queued" : ""}`;
   const identity = document.createElement("div");
   identity.className = "tutor-identity";
   const avatar = document.createElement("img");
-  avatar.src = message.role === "student" ? "/assets/john-avatar.png" : "/assets/socratic-avatar.jpg";
+  avatar.src = message.role === "student" ? "/assets/john-avatar.png" : teacher === "Socratic" ? "/assets/socratic-avatar.jpg" : "/assets/peabody-head.png";
   avatar.alt = "";
   const name = document.createElement("small");
-  name.textContent = message.role === "student" ? "John" : "Socratic";
-  identity.append(avatar, name);
+  name.textContent = message.role === "student" ? "John" : teacher;
+  if (message.role !== "student" && teacher === "Socratic") {
+    const head = document.createElement("span");
+    head.className = "socratic-head";
+    identity.append(head, name);
+  } else identity.append(avatar, name);
   const bubble = document.createElement("div");
   bubble.className = "tutor-bubble";
   const body = document.createElement("p");
@@ -75,7 +96,10 @@ function appendMessage(list, message, queued = false) {
     delivery.className = "delivery-note";
     delivery.textContent = queuedReply.state === "waiting" ? "Waiting for teacher" :
       queuedReply.state === "unconfirmed" ? "Delivery unconfirmed" : "Sending…";
-    bubble.append(delivery);
+    list.append(row);
+    row.append(identity, bubble);
+    list.append(delivery);
+    return;
   }
   row.append(identity, bubble);
   list.append(row);
@@ -99,15 +123,17 @@ function renderConversation(next) {
 function showView(next) {
   if (!next?.session_id) return;
   view = next;
-  localStorage.setItem(sessionKey, next.session_id);
-  showTutor();
+  if (!practicing) showTutor();
   renderBrief(next.task_input);
   renderConversation(next);
-  $("practice-next").disabled = next.state !== "ready_for_submission" || !!next.error;
-  $("tutor-form").hidden = next.state !== "tutoring";
-  $("tutor-reply").disabled = next.state !== "tutoring";
+  $("tutor-form").hidden = !["tutoring", "ready_for_submission"].includes(next.state);
+  $("tutor-reply").disabled = !["tutoring", "ready_for_submission"].includes(next.state);
   updateSend();
-  if (next.state === "ready_for_submission") { status(""); setRetry(null); }
+  if (next.error?.code === "runtime_lock_changed") {
+    $("tutor-form").hidden = true;
+    status("This conversation used different tutoring settings. Start a new conversation with the current settings.", "error");
+    setRetry(startNewConversation, "Start new conversation");
+  } else if (next.state === "ready_for_submission" && !next.error && next.operation_status !== "pending") { status(""); setRetry(null); }
   else if (next.operation_status === "pending") { status("Waiting for your teacher's response…"); schedulePoll(); }
   else if (next.error) {
     const errors = {
@@ -140,19 +166,22 @@ async function refresh() {
 }
 async function sendTurn(text, id) {
   if (!view || busy) return;
+  const generation = tutorGeneration;
   busy = true;
   if (text !== null && queuedReply) { queuedReply.state = "sending"; renderConversation(view); }
-  status("Connecting to your teacher…"); setRetry(null);
+  modelConnection("pending"); status("Connecting to your teacher…"); setRetry(null);
   if (text === null) { $("tutor-form").hidden = false; $("tutor-reply").disabled = false; }
   $("tutor-send").disabled = true;
-  sessionStorage.setItem(turnKey, JSON.stringify({id, text}));
+  pendingTurn = {id, text};
   updateSend();
   const result = await api("POST", `/api/sessions/${view.session_id}/turns`, {request_id: id, expected_revision: view.revision, text});
+  if (generation !== tutorGeneration) return;
   busy = false;
+  modelConnection(result.ok ? "connected" : "error");
   if (result.data?.session_id) {
     showView(result.data);
     if (result.ok && result.data.operation_status !== "pending") {
-      sessionStorage.removeItem(turnKey);
+      pendingTurn = null;
       updateSend();
     }
   } else {
@@ -166,8 +195,9 @@ async function sendTurn(text, id) {
   }
 }
 async function retryLastTurn() {
-  const saved = JSON.parse(sessionStorage.getItem(turnKey) || "null");
+  const saved = pendingTurn;
   await refresh();
+  if (view?.error?.code === "runtime_lock_changed") return;
   if (!saved && view?.error?.retryable && view.state === "tutoring" && !view.conversation?.length) {
     await sendTurn(null, view.session_id);
     return;
@@ -180,11 +210,13 @@ async function retryLastTurn() {
 }
 async function prepare(current) {
   if (current.state !== "help_input" || busy) return;
+  const generation = tutorGeneration;
   busy = true; status("Preparing your question…");
   if (!current.task_input?.problem) {
     const saved = await api("PUT", `/api/sessions/${current.session_id}/draft`, {
-      request_id: crypto.randomUUID(), expected_revision: current.revision, use_learning_brief: true
+      request_id: crypto.randomUUID(), expected_revision: current.revision, task_input: handoff
     });
+    if (generation !== tutorGeneration) return;
     if (!saved.ok || !saved.data?.session_id) {
       busy = false; status("Could not prepare the question. Please retry.");
       setRetry(async () => { await refresh(); await prepare(view); }); return;
@@ -194,33 +226,60 @@ async function prepare(current) {
   busy = false;
   await sendTurn(null, current.session_id);
 }
-async function begin() {
+async function startNewConversation() {
   if (busy) return;
-  if (localStorage.getItem(sessionKey)) { await reopen(); return; }
+  const saved = pendingTurn;
+  const draft = $("tutor-reply").value || queuedReply?.text || saved?.text || "";
+  if (pollTimer) clearTimeout(pollTimer);
+  pollTimer = null;
+  view = null;
+  updateSend();
+  queuedReply = null;
+  renderConversation({conversation: []});
+  createRequestId = null;
+  pendingTurn = null;
+  $("tutor-reply").value = draft;
+  await begin();
+}
+async function begin() {
+  if (busy || !handoff?.problem) return;
+  const generation = tutorGeneration;
   busy = true; showTutor(); status("Starting your conversation…"); setRetry(null);
-  const createId = sessionStorage.getItem(startKey) || crypto.randomUUID();
-  sessionStorage.setItem(startKey, createId);
-  const created = await api("POST", "/api/sessions", {request_id: createId});
+  createRequestId ??= crypto.randomUUID();
+  const created = await api("POST", "/api/sessions", {request_id: createRequestId});
+  if (generation !== tutorGeneration) return;
   busy = false;
   if (!created.ok || !created.data?.session_id) { status("Could not start the conversation. Please retry."); setRetry(begin); return; }
-  sessionStorage.removeItem(startKey);
+  createRequestId = null;
   showView(created.data);
   await prepare(created.data);
 }
-async function reopen() {
-  const id = localStorage.getItem(sessionKey);
-  if (!id) return;
-  showTutor(); status("Reopening your conversation…");
-  const result = await api("GET", `/api/sessions/${id}`);
-  if (result.data?.session_id) {
-    showView(result.data);
-    if (result.data.state === "help_input") await prepare(result.data);
-    else if (result.data.error?.retryable && !hasTeacherQuestion()) await retryLastTurn();
-  } else { status("Unable to reopen this session. Your work has not been cleared."); setRetry(reopen); }
-}
-$("ask-teacher").addEventListener("click", begin);
+$("tutor-reply").value = "";
+window.addEventListener("pageshow", event => {
+  if (event.persisted) window.location.reload();
+});
+$("ask-teacher").addEventListener("peabody-handoff", event => {
+  tutorGeneration++;
+  practicing = false;
+  view = pendingTurn = queuedReply = createRequestId = null;
+  busy = submitting = false;
+  clearTimeout(pollTimer);
+  pollTimer = null;
+  handoff = event.detail;
+  void begin();
+});
 $("retry-tutor").addEventListener("click", () => { if (retryAction) void retryAction(); });
-$("practice-next").addEventListener("click", () => { $("practice-notice").hidden = false; });
+$("practice-next").addEventListener("click", () => {
+  if ($("practice-next").disabled) return;
+  practicing = true;
+  $("tutor").hidden = true;
+  $("home").hidden = false;
+  $("home").classList.add("independent");
+  $("problem-input").readOnly = true;
+  $("return-tutor").hidden = false;
+  $("submit-assignment").disabled = false;
+  $("my-answer").focus();
+});
 $("tutor-reply").addEventListener("input", updateSend);
 $("tutor-reply").addEventListener("keydown", (event) => {
   if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -258,3 +317,5 @@ $("tutor-form").addEventListener("submit", async (event) => {
     updateSend();
   }
 });
+
+$("return-tutor").addEventListener("click", () => { practicing = false; showTutor(); showView(view); $("tutor-reply").focus(); });

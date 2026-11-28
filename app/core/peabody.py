@@ -28,8 +28,9 @@ class ReviewItem(ReviewModel):
 class ReviewTurn(ReviewModel):
     problem: str = Field(min_length=1, max_length=6000, pattern=r"\S")
     draft_work: str = Field(max_length=6000)
+    previous_draft_work: str | None = Field(default=None, max_length=6000)
     answer: str = Field(max_length=3000)
-    action: Literal["opening", "reply", "focus"]
+    action: Literal["opening", "reply", "focus", "revision"]
     messages: list[ReviewMessage] = Field(max_length=24)
     items: list[ReviewItem] = Field(max_length=24)
     active: int | None
@@ -43,6 +44,6 @@ class Evidence(ReviewModel):
 
 class ReviewResult(ReviewModel):
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=3000)]
-    new_items: list[Label] = Field(max_length=8)
+    new_items: list[Label] = Field(max_length=1)
     active: int | None
     evidence: list[Evidence] = Field(max_length=24)

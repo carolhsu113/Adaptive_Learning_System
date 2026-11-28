@@ -145,6 +145,11 @@ def create_app(*, data_dir: Path, skill: SkillIdentity, runtime: object, model: 
             return JSONResponse({"state": "unsupported"}, status_code=501)
         return diagnostic(body.protocol)
 
+    @app.post("/api/peabody/connection", include_in_schema=False)
+    def peabody_connection():
+        check = getattr(runtime, "check_review_connection", None)
+        return {"connected": callable(check) and check()}
+
     @app.post("/api/peabody/review")
     def peabody_review(body: ReviewTurn):
         try:
@@ -250,14 +255,16 @@ def create_app(*, data_dir: Path, skill: SkillIdentity, runtime: object, model: 
             path = web_dir / name
             if not path.is_file():
                 return _error("page_not_ready", "页面文件尚未安装。", 404)
-            return FileResponse(path)
+            headers = {"Cache-Control": "no-cache"} if name in {
+                "index.html", "app.js", "peabody.js", "styles.css", "peabody.css",
+            } else None
+            return FileResponse(path, headers=headers)
         return serve
 
     for route, filename in (
         ("/", "index.html"), ("/app.js", "app.js"), ("/styles.css", "styles.css"),
         ("/peabody.js", "peabody.js"), ("/peabody.css", "peabody.css"),
-        ("/v1/", "v1/index.html"), ("/v1/app.js", "v1/app.js"),
-        ("/v1/styles.css", "v1/styles.css"),
+        ("/assets/peabody-head.png", "assets/peabody-head.png"),
         ("/assets/peabody-avatar.png", "assets/peabody-avatar.png"),
         ("/assets/john-avatar.png", "assets/john-avatar.png"),
         ("/assets/socratic-avatar.jpg", "assets/socratic-avatar.jpg"),

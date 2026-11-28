@@ -34,20 +34,30 @@ class ProviderBoundary:
     def invoke(self, invocation):
         return self.runtime.invoke(invocation)
 
+    def review(self, instructions, context, schema):
+        return json.dumps({
+            "message": "Compare your first line with the problem.",
+            "new_items": [],
+            "active": None,
+            "evidence": [],
+        })
+
 
 @pytest.mark.parametrize("student_page", [ProviderBoundary()], indirect=True)
-def test_page_round_trip_passes_saved_brief_and_student_reply_through_sdk(student_page, request):
+def test_page_round_trip_passes_current_assignment_and_student_reply_through_sdk(student_page, request):
     page, origin, data_dir = student_page
     boundary = request.node.callspec.params["student_page"]
     page.goto(origin)
+    page.get_by_label("Problem", exact=True).fill("Solve 3(x - 2) = 12.")
+    page.get_by_label("Draft Work", exact=True).fill("3x - 2 = 12.")
     page.get_by_role("button", name="Ask a teacher").click()
     page.get_by_text(OPENING, exact=True).wait_for()
     assert page.get_by_role("button", name="Send", exact=True).is_disabled()
     first = boundary.calls[0]
     context = json.loads(first["input"].split("Invocation context:\n", 1)[1])
-    assert context["learning_brief"]["student_name"] == "John"
-    assert context["learning_brief"]["teacher_label"] == "Mrs. Peabody"
-    assert context["task_input"]["concern"] == "I’m not sure where I went wrong."
+    assert "learning_brief" not in context
+    assert context["task_input"]["attempts"] == "3x - 2 = 12."
+    assert context["task_input"]["concern"] is None
     assert context["conversation"] == []
     assert context["student_input"] == ""
     assert "# Socratic Inquiry Skill 2.0" in first["input"]
@@ -63,10 +73,10 @@ def test_page_round_trip_passes_saved_brief_and_student_reply_through_sdk(studen
     assert second["student_input"] == reply
     assert second["conversation"][0]["text"] == OPENING
     assert "brief greeting" not in boundary.calls[1]["input"]
-    expect(page.locator(".tutor-message.assistant")).to_have_count(2)
-    expect(page.locator(".tutor-message.student")).to_have_count(1)
+    expect(page.locator("#tutor .tutor-message.assistant")).to_have_count(2)
+    expect(page.locator("#tutor .tutor-message.student")).to_have_count(1)
     expect(page.get_by_label("Your reply")).to_have_value("")
-    assert page.get_by_role("button", name="Ready to practice independently").is_disabled()
+    expect(page.get_by_role("button", name="Ready to practice independently")).to_be_enabled()
     stored = json.loads(next((data_dir / "sessions").glob("*.json")).read_text(encoding="utf-8"))
     assert stored["task_input"] == context["task_input"]
     boundary.client.close()
@@ -84,3 +94,4 @@ def test_acceptance_runner_exercises_full_page_flow_against_controlled_provider(
     assert record["status"] == "passed"
     assert record["opening"] == OPENING
     assert record["follow_up"] == FOLLOW_UP
+    assert record["session_id"]

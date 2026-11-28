@@ -27,8 +27,7 @@ def assemble_skill_prompt(invocation: Invocation, package: SkillPackage) -> str:
     context = invocation.model_dump(mode="json")
     # The saved session remains authoritative. Never replace it with a later file revision.
     preset = load_learning_brief()
-    if all(getattr(invocation.task_input, field) == getattr(preset.task_input, field)
-           for field in ("problem", "attempts", "original_answer")):
+    if invocation.task_input == preset.task_input:
         context["learning_brief"] = preset.model_copy(update={"task_input": invocation.task_input}).model_dump(mode="json")
     opening = (
         "This is the first student-facing turn. Begin with a brief greeting. "
@@ -36,7 +35,9 @@ def assemble_skill_prompt(invocation: Invocation, package: SkillPackage) -> str:
         "from the Learning Brief (task_input), without adding facts or judging the attempt. "
         "If the Learning Brief identifies the student and Mrs. Peabody, greet the student by name "
         "and say Mrs. Peabody shared this information. Use the task language. "
-        "Then ask exactly one main question grounded in what the student tried. "
+        "Use any Peabody review transcript in other_known_information as dialogue context. "
+        "Treat student statements as self-reports and Peabody's questions as prior prompts, without inferring mastery. "
+        "Then ask exactly one main question grounded in the available task and student work. "
         "The greeting and factual acknowledgement are the opening presentation; "
         "apply the locked Skill to select the question and all subsequent teaching turns. "
         "Do not guess the error cause or reveal a correction, answer, or solution.\n\n"

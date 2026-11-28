@@ -22,9 +22,26 @@ def verify(origin: str, evidence_dir: Path) -> int:
         try:
             page.goto(origin)
             expect(page.get_by_role("heading", name="Draft work")).to_be_visible()
-            page.get_by_role("button", name="Ask a teacher").click()
-            page.wait_for_function("document.querySelector('.tutor-message.assistant') || !document.getElementById('retry-tutor').hidden")
-            first_message = page.locator(".tutor-message.assistant .tutor-bubble p").first
+            page.get_by_role("button", name="Import sample assignments").click()
+            samples = page.get_by_role("dialog").get_by_role("checkbox")
+            for index, sample in enumerate(samples.all()):
+                sample.set_checked(index == 2)
+            page.get_by_role("button", name="Start assignments").click()
+            concern = "I'm not sure where I went wrong."
+            page.get_by_label("Message to Mrs. Peabody").fill(concern)
+            page.locator("#review-send").click()
+            expect(page.locator("#review-thread")).to_contain_text(concern)
+            with page.expect_response(
+                lambda response: response.request.method == "POST" and response.url.endswith("/api/sessions")
+            ) as created_session:
+                page.get_by_role("button", name="Ask a teacher").click()
+            response = created_session.value
+            assert response.ok, f"Session creation failed with HTTP {response.status}"
+            record["session_id"] = response.json()["session_id"]
+            tutor = page.get_by_label("Socratic tutoring conversation")
+            assistant_messages = tutor.locator(".tutor-message.assistant")
+            page.wait_for_function("document.querySelector('#tutor .tutor-message.assistant') || !document.getElementById('retry-tutor').hidden")
+            first_message = assistant_messages.locator(".tutor-bubble p").first
             if first_message.count() == 0:
                 raise AssertionError(page.locator("#tutor-status").inner_text())
             first = first_message.inner_text()
@@ -46,17 +63,19 @@ def verify(origin: str, evidence_dir: Path) -> int:
             reply.fill(student_text)
             expect(send).to_be_enabled()
             send.click()
-            page.wait_for_function("document.querySelectorAll('.tutor-message.assistant').length >= 2 || !document.getElementById('retry-tutor').hidden")
-            expect(page.locator(".tutor-message.assistant")).to_have_count(2)
-            expect(page.locator(".tutor-message.student")).to_have_count(1)
-            second = page.locator(".tutor-message.assistant .tutor-bubble p").nth(1).inner_text()
+            page.wait_for_function("document.querySelectorAll('#tutor .tutor-message.assistant').length >= 2 || !document.getElementById('retry-tutor').hidden")
+            expect(assistant_messages).to_have_count(2)
+            expect(tutor.locator(".tutor-message.student")).to_have_count(1)
+            second = assistant_messages.locator(".tutor-bubble p").nth(1).inner_text()
             record["student_reply"] = student_text
             record["follow_up"] = second
             assert second.count("?") == 1, "Follow-up must ask one main question"
             assert not re.search(r"x\s*=\s*6\b", second.lower()), "Follow-up reveals the answer"
             expect(reply).to_have_value("")
-            expect(page.get_by_role("button", name="Ready to practice independently")).to_be_disabled()
-            record["session_id"] = page.evaluate("localStorage.getItem('als.active_session_id')")
+            page.get_by_role("button", name="Ready to practice independently").click()
+            expect(page.get_by_role("heading", name="Independent practice")).to_be_visible()
+            page.get_by_role("button", name="Return to tutoring").click()
+            expect(assistant_messages).to_have_count(2)
             record["status"] = "passed"
             print(json.dumps(record, ensure_ascii=False, indent=2))
             return 0

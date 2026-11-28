@@ -75,6 +75,7 @@ def run_interactive(case_id: str, evidence_dir: Path, environment: dict[str, str
         client=create_client(api_key, settings.api_base_url, use_system_proxy=None),
         model=model,
         package=package,
+        use_chat_completions=settings.use_chat_completions,
     )
     task_input = CASE_INPUTS[case_id]
     authorized_materials = (

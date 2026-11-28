@@ -16,49 +16,36 @@ ALS 是 **AINE「AI 原生教育结构体系的探索与实践研究」** 的一
 
 ## 学生提问体验
 
-这个仓库是 ALS 持续迭代的可运行主工程。学生先在工作台与 Mrs. Peabody 一起审题，再决定是否需要进一步辅导。学生可以自行填写数学题，也可以载入五道范例中的一道，并在思考过程中编辑题目、解题草稿和答案。
+这个仓库包含可在本机运行的 ALS 应用。学生先在作业工作区与 Mrs. Peabody 一起审题，再决定是否需要进一步辅导。
 
-Mrs. Peabody 根据当前作业生成审题清单，围绕题意、条件和作答要求提出具体问题。学生自行勾选检查项，**Task review progress（审题检查进度）** 随勾选更新。
-
-- **进入作业情境**：填写自己的题目，或载入一道范例。
-
-- **核对题意**：与 Mrs. Peabody 讨论当前检查项，修改作答，并标记已经检查的项目。
-
-- **选择接下来的操作**：点击 **Submit Assignment（提交作业）** 结束审题并打开下一道尚未展示的范例。五道都已展示后，工作台返回空白自填区。点击 **Ask a teacher（向老师求助）** 后，Socratic 沿用 John 的预设学习简报开始辅导。
-
-- **讨论推理**：用自己的话回应 Socratic 提出的聚焦问题。
-
-- **延续思考**：沿着 Socratic 的追问继续整理自己的想法。
-
-- **进入独立作答**：页面中的 **Ready to practice independently（进入独立作答）** 用来表达后续学习流程的设计意图：当学生整理完当前问题后，可以离开 AI 支持，尝试独立完成解题，或进一步回顾自己的思考过程。
-
-- **保留思考记录**：Socratic 对话保存在本机，方便学生回到自己的推理过程。
+- **进入作业工作区。** 可以自填题目，也可以通过 **Import sample assignments（导入范例作业）** 从五道范例中选择一道或多道，按顺序完成。
+- **与 Mrs. Peabody 核对题意。** 围绕题意、条件和作答要求讨论，修改自己的草稿或答案，并勾选已检查的项目。**Task review progress（审题检查进度）** 随勾选更新。
+- **需要时向老师求助。** 点击 **Ask a teacher（向老师求助）** 后，Socratic 接收本次审题形成的学习简报，包括当前题目、学生已填写的草稿和答案，以及已有的清单和对话信息。Socratic 根据这份简报追问学生的解题思路。
+- **准备好后独立作答。** 点击 **Ready to practice independently（进入独立作答）**，继续独立完成同一道题。需要继续讨论时，可点击 **Return to tutoring（返回辅导）**。
+- **在任一作业页面提交。** 把最终答案和题目要求的步骤写入 **My answer（我的答案）**。在 Peabody 页面或独立作答页面点击 **Submit Assignment（提交作业）**，都会在答案下方展开确认区，可以继续编辑或确认提交。确认后载入下一道已选范例。完成最后一道范例或自填题目后，页面显示完成提示并返回空白工作区。**Draft Work（解题草稿）** 用于演算。
 
 ### 学习流程图
 
-流程图呈现从提出困惑、讨论推理，到独立作答和保存学习记录的整体学习流程。当前学生端支持与 Mrs. Peabody 审题和与 Socratic 对话。
+学生自填题目或导入范例后，Peabody 主动提醒学生核对题意和作答要求。学生可以在 Peabody 页面直接提交作业，也可以点击 **Ask a teacher（向老师求助）**，Peabody会将本次作业的审题简报交给 Socratic。辅导后，学生可进入独立作答继续完成同一道题，需要时也可返回辅导。两条提交路径都可以先核对 **My answer（我的答案）**，再选择继续编辑或确认提交。确认后，ALS 会载入下一道已选范例，或显示完成提示。
 
-![学生学习流程](docs/assets/student-learning-flow.zh-CN.png)
+![Peabody 与 Socratic 学习流程图](docs/assets/student-learning-flow.zh-CN.png)
 
-### 学生工作台（部分截图）
+### 学生工作台
 
-作业情境（早期界面）
+作业工作区（部分截图）
 
-![ALS 学生工作台：数学题目、解题草稿、Mrs. Peabody 与审题清单](docs/assets/Screenshot-StudentHome-v0.1-2026-10-01.png)
+![作业工作区中的 Mrs. Peabody、解题草稿与审题清单](docs/assets/assignment-workspace.png)
 
-与 Socratic 对话
+与 Socratic 对话（部分截图）
 
-![与 Socratic 对话](docs/assets/Screenshot-SocraticChat-v1.0-2026-10-02.png)
-
-
+![Socratic 对话与 Mrs. Peabody 传递的学习简报](docs/assets/socratic-tutoring.png)
 
 ## 在本机运行 ALS
 
 ### 准备条件
 
 - Windows、PowerShell、**Python 3.12** 和浏览器。
-- 下载或克隆本仓库。
-- 由支持 **Responses API** 的模型服务商提供的个人 API Key 和模型 ID。模型调用费用由所选服务商收取。
+- 个人 API Key，以及有权使用的模型。模型需要支持 ALS 使用的 OpenAI 兼容 **Responses API** 功能，包括结构化 JSON 输出。模型调用费用由所选服务商收取。
 
 当前仓库包含 Mrs. Peabody Skill 和 Socratic Inquiry Skill 2.0。应用启动时会检查本地设置、Socratic Skill 版本和所需文件。
 
@@ -79,14 +66,26 @@ ALS/
 
 ### 1. 安装依赖
 
-下载或克隆源代码，在 ALS 仓库文件夹中打开 PowerShell：
+在 GitHub 选择 **Code → Download ZIP** 并解压，或克隆仓库。在包含 `requirements.lock.txt` 的文件夹中打开 PowerShell：
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
 ```
 
-### 2. 选择模型服务
+如果没有 `py` 启动器，先用 `python --version` 确认版本为 3.12，再运行 `python -m venv .venv`。
+
+### 2. 用自己的模型服务启动 ALS
+
+#### 在 Windows 上使用 DeepSeek
+
+安装依赖后，在解压或克隆的仓库中双击 [`scripts/start_deepseek.cmd`](scripts/start_deepseek.cmd)，按提示输入自己的 **DeepSeek API Key**。启动脚本默认使用 `https://api.deepseek.com` 和 `deepseek-flash` 模型。如需改用账户可调用的其他 DeepSeek 模型，在仓库目录的 PowerShell 中运行以下命令。可用模型见 [DeepSeek Responses API 文档](https://api-docs.deepseek.com/api/create-response/)。
+
+```powershell
+.\scripts\start_deepseek.cmd -Model deepseek-v4-pro
+```
+
+#### 使用 OpenAI 或其他兼容服务
 
 在同一个 PowerShell 窗口中设置以下内容，将示例替换为服务商提供的密钥和模型 ID：
 
@@ -109,20 +108,22 @@ $env:ALS_BASE_URL = 'https://api.deepseek.com'
 
 请将 API Key 保存在个人本机环境中。每位运行 ALS 的使用者配置自己的服务商凭据。
 
-### 3. 启动应用
+在同一个 PowerShell 窗口检查配置并启动应用：
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/check_config.py
 .\.venv\Scripts\python.exe -m app.main
 ```
 
-配置检查通过且服务启动后，打开浏览器的**无痕／隐私窗口（Incognito／InPrivate）**，访问 **[http://127.0.0.1:8767/](http://127.0.0.1:8767/)**。使用过程中保持 PowerShell 窗口开启。载入范例即可开始，也可以自填题目后点击 **Review problem（审题）**。回复 Mrs. Peabody，并对照清单检查自己的作答。
+### 3. 打开作业工作区
 
-**当前版本请使用无痕／隐私窗口。** ALS 尚未提供用户账号，浏览器会记住上一次对话。使用普通窗口时，可能重新打开旧对话，让这次输入接着之前的会话继续。无痕窗口可以将本次体验与普通窗口保存的会话分开。每次需要重新体验时，请先关闭所有已有的无痕窗口，再打开新的无痕窗口；仅新增无痕标签页或窗口，仍可能沿用同一会话。
+服务启动后，在浏览器访问 [http://127.0.0.1:8767/](http://127.0.0.1:8767/)，使用期间保持启动窗口开启。导入范例或自填题目即可开始审题。
 
-配置检查核对本地设置和必需文件；第一次对话请求会连接所选模型服务。请求失败时，请根据页面提示检查密钥、模型权限、账户余额和网络连接，页面提供 **Retry**（重试）时可再次尝试。
+打开或刷新首页会开始新的作业与辅导会话。
 
-Socratic 会话记录保存在 `var/data/sessions/`。本试用版的 Peabody 作业提交记录无法日后查看。请将会话目录作为个人本地数据保存。需要调整端口或数据位置时，将 `config/settings.example.toml` 复制为 `config/settings.local.toml`，再修改相应设置。
+配置检查核对本地设置和必需文件。成功收到对话回复，才表示 ALS 能用你的密钥调用所选模型。请求失败时，请检查密钥、模型权限、账户余额和网络连接，并在页面提供 **Retry（重试）** 时再次尝试。
+
+Socratic 会话记录保存在本机的 `var/data/sessions/`。当前版本在本次工作区会话中显示作业完成进度。需要调整端口或数据位置时，将 `config/settings.example.toml` 复制为 `config/settings.local.toml`，再修改相应设置。
 
 ## 开发与版本
 

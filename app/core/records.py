@@ -29,7 +29,7 @@ VALID_STATES = frozenset({
 ALLOWED_TRANSITIONS = {
     "help_input": {"help_input", "tutoring"},
     "tutoring": {"tutoring", "ready_for_submission"},
-    "ready_for_submission": {"ready_for_submission", "final_answer"},
+    "ready_for_submission": {"ready_for_submission", "final_answer", "tutoring"},
     "final_answer": {"final_answer", "submitting"},
     "submitting": {"completed", "submit_failed"},
     "submit_failed": {"submit_failed", "submitting"},
@@ -385,9 +385,12 @@ class SessionStore:
                     raise SubmissionError("at least one saved task field is required to start")
                 session.state = "tutoring"
                 session.events.append(_event(session.events, "state_changed", request_id, {"from": "help_input", "to": "tutoring"}))
-            elif session.state == "tutoring":
+            elif session.state in {"tutoring", "ready_for_submission"}:
                 if text is None or not text.strip():
                     raise SubmissionError("a tutoring response cannot be blank")
+                if session.state == "ready_for_submission":
+                    session.state = "tutoring"
+                    session.events.append(_event(session.events, "state_changed", request_id, {"from": "ready_for_submission", "to": "tutoring"}))
                 session.events.append(_event(session.events, "student_input", request_id, {"text": text}))
             else:
                 raise SubmissionError("session is not accepting a teaching turn")
