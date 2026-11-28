@@ -28,17 +28,17 @@ This repository contains the runnable ALS application. The student workspace ope
 
 After students enter their own problem or import sample assignments, Peabody prompts them to check what the problem asks and what their answer needs to show. Students can submit the assignment directly from the Peabody page or select **Ask a teacher**. If they ask for help, Peabody passes the brief from the current task review to Socratic. After tutoring, students can continue working on the same problem in **Independent practice** and return to tutoring if needed. In either submission path, students can review **My answer**, then choose **Keep editing** or **Confirm submission**. Once they confirm, ALS opens the next selected example or shows a completion message.
 
-![Peabody and Socratic learning flow](docs/assets/student-learning-flow.en-US.png)
+![Peabody and Socratic learning flow](https://github.com/user-attachments/assets/068d3ca1-f338-42f2-8f4c-72007624e9ee)
 
 ### Student workspace (selected screenshots)
 
 Assignment workspace
 
-![Assignment workspace with Mrs. Peabody, draft work, and the task-review checklist](docs/assets/assignment-workspace.png)
+![Assignment workspace with Mrs. Peabody, draft work, and the task-review checklist](https://github.com/user-attachments/assets/20e5cdac-77a9-46f4-b61c-ae99d0ae7637)
 
 Conversation with Socratic
 
-![Socratic conversation with the learning brief from Mrs. Peabody](docs/assets/socratic-tutoring.png)
+![Socratic conversation with the learning brief from Mrs. Peabody](https://github.com/user-attachments/assets/44ac9e9a-3650-4c24-8a53-14b9fa833d7c)
 
 ## Run ALS locally
 

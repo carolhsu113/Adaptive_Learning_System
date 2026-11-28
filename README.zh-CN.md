@@ -28,17 +28,17 @@ ALS 是 **AINE「AI 原生教育结构体系的探索与实践研究」** 的一
 
 学生自填题目或导入范例后，Peabody 主动提醒学生核对题意和作答要求。学生可以在 Peabody 页面直接提交作业，也可以点击 **Ask a teacher（向老师求助）**，Peabody会将本次作业的审题简报交给 Socratic。辅导后，学生可进入独立作答继续完成同一道题，需要时也可返回辅导。两条提交路径都可以先核对 **My answer（我的答案）**，再选择继续编辑或确认提交。确认后，ALS 会载入下一道已选范例，或显示完成提示。
 
-![Peabody 与 Socratic 学习流程图](docs/assets/student-learning-flow.zh-CN.png)
+![Peabody 与 Socratic 学习流程图](https://github.com/user-attachments/assets/3f363bd6-a2f9-437c-a23a-0133541e0836)
 
 ### 学生工作台
 
 作业工作区（部分截图）
 
-![作业工作区中的 Mrs. Peabody、解题草稿与审题清单](docs/assets/assignment-workspace.png)
+![作业工作区中的 Mrs. Peabody、解题草稿与审题清单](https://github.com/user-attachments/assets/20e5cdac-77a9-46f4-b61c-ae99d0ae7637)
 
 与 Socratic 对话（部分截图）
 
-![Socratic 对话与 Mrs. Peabody 传递的学习简报](docs/assets/socratic-tutoring.png)
+![Socratic 对话与 Mrs. Peabody 传递的学习简报](https://github.com/user-attachments/assets/44ac9e9a-3650-4c24-8a53-14b9fa833d7c)
 
 ## 在本机运行 ALS
 
